@@ -1,1 +1,58 @@
-# skill-iz-for-word
+# iz-for-work
+
+Skill cho Claude Code: một đội **PM, BA, Dev, Test** làm task Teamwork, từ lúc lấy việc đến khi tạo PR.
+
+```
+PM -> BA -> Dev (cách làm) -> Dev (sửa code) -> Test -> Git
+```
+
+Xong mỗi bước, skill hỏi bạn có muốn làm bước tiếp theo không.
+
+## Cách gọi
+
+| Bạn gõ | Skill làm |
+|---|---|
+| `PM task` | lấy task đang giao cho bạn, xếp theo hạn và độ ưu tiên |
+| `tw: <link task>` | BA đọc ticket, tóm tắt yêu cầu, tìm nguyên nhân hoặc đề xuất phương án |
+| `fix đi` | Dev sửa code từng đoạn nhỏ để bạn review |
+| `test giùm` | Test chạy trên localhost và viết report |
+| `commit`, `push`, `tạo PR` | làm phần git |
+
+## Cài đặt
+
+Cần có: Claude Code, git, Python 3, Docker (để test local), API key Teamwork và API token Bitbucket.
+
+```bash
+git clone https://github.com/izdaezt/skill-iz-for-word ~/.claude/skills/iz-for-work
+```
+
+Tên thư mục phải là `iz-for-work`. Sau đó tạo file config từ các file mẫu:
+
+```bash
+cd ~/.claude/skills/iz-for-work/config && for f in *.example; do cp -n "$f" "${f%.example}"; done
+```
+
+Mở từng file vừa tạo và điền giá trị:
+
+| File | Nội dung |
+|---|---|
+| `config.env` | Teamwork, Bitbucket, URL và tài khoản test |
+| `projects.ini` | mã dự án trên Teamwork, thư mục repo, container |
+| `company.md` | dự án dùng 3 branch và danh sách reviewer |
+| `workflow.env` | chạy một mạch hay hỏi từng bước, quy tắc release |
+
+Các file này chỉ nằm trên máy bạn, không lên git.
+
+## Lưu ý
+
+- `AUTO_NEXT=true` trong `workflow.env` cho chạy một mạch. Skill vẫn hỏi trước khi commit, push, tạo PR.
+- Bộ viết test report (`agents/iz-test-report/`) không kèm trong repo. Thiếu bộ này thì chỉ dùng được `test nhanh`.
+
+## Cấu trúc
+
+```
+SKILL.md      điểm vào, chọn vai
+agents/       quy trình của từng vai
+scripts/      pm_tasks.py: lấy và xếp task (chỉ đọc Teamwork)
+config/       file mẫu; file thật không commit
+```
