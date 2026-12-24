@@ -2,6 +2,11 @@
 config/*
 !config/config.env.example
 !config/company.md.example
+!config/workflow.env.example
+!config/projects.ini.example
 *.env
+
+# Tài liệu nội bộ của team, không đưa lên repo
+agents/iz-test-report/
 
 .DS_Store

@@ -1,0 +1,16 @@
+# Copy thành projects.ini (cùng thư mục). projects.ini không lên git.
+# Mỗi mục là một mã dự án, đúng như mã xuất hiện trong tên project trên Teamwork.
+#
+# [ABC]
+# name          = Tên dự án
+# folders       = từ khoá trong tên thư mục repo hoặc URL origin, cách nhau bằng dấu phẩy
+# repo          = đường dẫn repo chính trên máy
+# app_container = container phục vụ localhost
+# db_container  = container database
+
+[ABC]
+name          = Example
+folders       = example
+repo          = /path/to/example_repo
+app_container = example_repo-app-1
+db_container  = example_repo-db-1
