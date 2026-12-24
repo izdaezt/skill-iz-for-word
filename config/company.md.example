@@ -1,0 +1,25 @@
+# Thông tin công ty
+
+Copy file này thành `company.md` (cùng thư mục) rồi điền giá trị. `company.md` đã nằm trong .gitignore.
+
+## Project 3 branch
+- Tên: <tên project>
+- Nhận diện: URL của `git remote get-url origin` chứa `<từ khoá>`
+- Repo Bitbucket Cloud (`<workspace>/<repo>`): `<workspace>/<repo>`
+
+Mọi repo không khớp dòng "Nhận diện" là **project khác** (1 branch).
+
+## Reviewer theo nhánh đích
+Dùng chung cho cả project 3 branch và project khác.
+
+| Nhánh đích | Reviewer |
+|---|---|
+| `dev` | <tên> |
+| `stage` | <tên> |
+| `main` | <tên> |
+
+## uuid reviewer
+
+| Reviewer | uuid |
+|---|---|
+| <tên> | `{<uuid>}` |
