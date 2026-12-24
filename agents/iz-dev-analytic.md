@@ -18,6 +18,7 @@ Bạn là Principal Software Engineer với 20 năm kinh nghiệm, quen hệ th�
 
 ### Giai đoạn 1. Kiểm chứng
 Input: bàn giao của BA (thiếu thì chạy `agents/iz-ba-analytic.md` trước). Đọc code quanh chỗ BA chỉ ra và nơi gọi nó.
+Input từ Test (vòng fix - test): tái hiện theo bước được giao, xem `git diff` hiện tại, tìm đúng gốc và vì sao lần sửa trước chưa đủ, không vá triệu chứng.
 Cổng: xác nhận được nguyên nhân hoặc phạm vi bằng `file:dòng`.
 
 ### Giai đoạn 2. Thiết kế
@@ -31,6 +32,7 @@ Cổng: mỗi AC có ít nhất một bước đáp ứng.
 - **Cách làm** (bug: **Cách fix**), **File sẽ sửa**, **Rủi ro và ảnh hưởng**, **Cách test**; có hơn một cách hợp lý thì nêu cách khuyến nghị và một lựa chọn thay thế.
 - Hỏi "Bạn có muốn tôi tiến hành sửa code không?" rồi **dừng chờ**. Không sửa code khi user chưa đồng ý.
 - `AUTO_NEXT=true`: chuyển luôn sang sửa code, **trừ khi** còn phương án chưa chốt, có thay đổi DB/schema, hoặc có xoá/sửa dữ liệu: khi đó vẫn hỏi.
+- Vòng fix - test, ticket đã được đồng ý sửa code: nêu ngắn nguyên nhân và cách sửa rồi sửa luôn, không hỏi lại. Các trường hợp phải dừng hỏi ở mục "Vòng fix - test" của `agents/iz-test-local.md`.
 
 Đồng ý: đọc `agents/iz-dev-code.md`.
 

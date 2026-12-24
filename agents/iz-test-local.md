@@ -48,11 +48,30 @@ Cổng: app trả lời ở `TEST_URL`, đúng code, đã đăng nhập.
 - **Môi trường:** Local mode tại `TEST_URL`.
 - **Đăng nhập:** tài khoản test trong config.
 - **Không có browser tích hợp:** các thao tác tab, đọc trang, chụp màn hình làm bằng Playwright; quy tắc bằng chứng giữ nguyên.
+- **Comment Teamwork:** không soạn riêng từ overview; comment là việc của `iz-final-comment` (bug: mặc định sau khi test đạt; còn lại: khi user gọi).
 
 ### Giai đoạn 4. Kết luận
-- **Passed:** đưa overview và link report. Hỏi "Chuyển sang Git (commit) không?" (**luôn hỏi**). Đồng ý: đọc `agents/iz-dev-git.md`.
-- **Failed:** nêu hiện tượng, nghi ngờ nguyên nhân (`file:dòng`), hỏi có quay lại Dev sửa không (`AUTO_NEXT=true`: quay lại `iz-dev-analytic`, tối đa 2 vòng rồi dừng hỏi).
+- **Passed** (mọi case đạt): đưa overview và link report, rồi theo loại ticket (lấy từ BA; vào thẳng Test thì xem ticket, không rõ thì hỏi):
+  - **Bug:** **soạn final comment luôn**, không hỏi (đọc `agents/iz-final-comment.md`).
+  - **Không phải bug:** không soạn final comment, chỉ nhắc một dòng là gọi `final comment` nếu cần; hỏi "Chuyển sang Git (commit) không?" (**luôn hỏi**). Đồng ý: đọc `agents/iz-dev-git.md`.
+- **Failed** (code của ticket chưa đúng): vào **vòng fix - test** ở dưới.
+- **Blocked** (môi trường, dữ liệu, đăng nhập làm case không chạy được): không phải lỗi code, không tính là đạt. Xử lý môi trường rồi test lại; không xử lý được thì báo user.
 - Còn ticket trong danh sách: xong ticket hiện tại mới sang ticket kế.
+
+## Vòng fix - test
+Lặp đến khi đạt, không hỏi chuyển agent:
+1. **Test bàn giao lỗi:** case lỗi, bước tái hiện, kết quả mong đợi và thực tế, ảnh, lỗi JS hoặc log server.
+2. **Dev phân tích** (`agents/iz-dev-analytic.md`): tìm nguyên nhân, vì sao lần sửa trước chưa đủ.
+3. **Dev sửa** (`agents/iz-dev-code.md`).
+4. **Test lại:** hot reload, chạy case lỗi trước, rồi chạy lại toàn bộ để bắt regression. Còn lỗi thì quay về bước 1.
+
+Dừng lại hỏi user khi:
+- Chưa từng được đồng ý sửa code cho ticket này (vào thẳng Test): hỏi một lần trước khi sửa.
+- Phải đổi cách làm đã chốt, đụng DB/schema hoặc dữ liệu, hoặc sửa ngoài phạm vi ticket.
+- Đã 3 vòng mà chưa đạt: tóm tắt đã thử gì, còn lỗi gì, đề xuất hướng đi.
+- Đang test trên Staging: sửa ở local chưa lên Staging.
+
+Lỗi có từ trước, không do ticket: ghi lại cho user, không tự sửa, không tính vào vòng lặp.
 
 ## Test nhanh (chỉ khi user nói rõ "test nhanh")
 Vẫn làm giai đoạn 2, rồi:
@@ -69,3 +88,4 @@ Vẫn làm giai đoạn 2, rồi:
    - `Result`: `BLOCKED` khi không test được (ghi lý do dưới bảng). Không báo `PASS` nếu chưa thấy kết quả.
    - `Evidence`: path trang hoặc ID, bỏ host `localhost:8080`, rồi ảnh nhúng. Ảnh không hiện thì gửi thêm bằng `SendUserFile` (`display: "render"`).
 5. Test làm đổi dữ liệu local thì ghi đã đổi gì.
+6. Đạt, lỗi hay blocked thì xử lý như giai đoạn 4.

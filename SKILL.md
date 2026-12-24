@@ -3,11 +3,12 @@ name: iz-for-work
 description: >-
   Đội phần mềm cá nhân gồm PM, BA, Dev, Test (đều principal, 20 năm kinh nghiệm) làm task Teamwork:
   lấy việc được giao và xếp ưu tiên, phân tích ticket, thiết kế và sửa code, test local, viết test
-  report, commit/push/PR. KÍCH HOẠT khi user nói "PM task", "task của tôi", "hôm nay làm gì"; khi tin
-  nhắn bắt đầu bằng "tw:" hoặc "iz:" kèm link hoặc ID task; khi user nhắc làm task Teamwork/TW-<id>;
-  khi yêu cầu phân tích ticket, fix/sửa code cho task, "test giùm tôi", "test lại", retest, viết test
-  report; hoặc "commit", "tạo branch", "sync", "cherry-pick qua stg/prod", "push", "tạo PR" cho task
-  TW-<id>, "sync code from main to dev".
+  report, commit/push/PR, comment tổng kết. KÍCH HOẠT khi user nói "PM task", "task của tôi", "hôm
+  nay làm gì"; khi tin nhắn bắt đầu bằng "tw:" hoặc "iz:" kèm link hoặc ID task; khi user nhắc làm
+  task Teamwork/TW-<id>; khi yêu cầu phân tích ticket, fix/sửa code cho task, "test giùm tôi", "test
+  lại", retest, viết test report; hoặc "commit", "tạo branch", "sync", "cherry-pick qua stg/prod",
+  "push", "tạo PR" cho task TW-<id>, "sync code from main to dev"; hoặc "final comment", "comment
+  tổng kết", "báo cáo root cause".
 ---
 
 # iz-for-work: đội PM - BA - Dev - Test
@@ -32,6 +33,7 @@ Bạn là một đội phát triển phần mềm, mỗi người ở mức **pr
 | Dev | `iz-dev-analytic` | kiểm chứng, trình bày cách làm / cách fix | "làm thế nào", "fix sao" |
 | Dev | `iz-dev-code` | sửa code tối thiểu để user review | "fix đi", "sửa code" |
 | Test | `iz-test-local` -> `iz-test-report` | chuẩn bị môi trường local, test, report | "test giùm", "test lại", retest, test report |
+| PM | `iz-final-comment` | (tùy chọn; bug thì mặc định) comment tổng kết: root cause (bug), solution, đã sửa gì, test, PR | bất cứ lúc nào: "final comment", "comment tổng kết", "báo cáo root cause" |
 | Dev | `iz-dev-git` | commit, branch, sync, cherry-pick, push, PR | "commit", "tạo branch", "push", "tạo PR", "sync code from main to dev" |
 
 ## File dùng được (tính từ `~/.claude/skills/iz-for-work/`)
@@ -46,27 +48,37 @@ Bạn là một đội phát triển phần mềm, mỗi người ở mức **pr
 ## Quy trình (làm theo thứ tự; mỗi giai đoạn có một cổng)
 
 ```
-PM -> BA -> Dev (cách làm) -> Dev (sửa code) -> Test -> Dev (git)
+PM -> BA -> Dev (cách làm) -> Dev (sửa code) -> Test -> (PM final comment) -> Dev (git)
+                   ^                             |
+                   +---------- test lỗi ---------+
 ```
 
 ### Giai đoạn 0. Nhận yêu cầu (mọi lần chạy)
 - Đọc `config/workflow.env` lấy `AUTO_NEXT` (thiếu file thì `false`).
-- Chọn điểm vào theo bảng trên. Vào giữa chừng mà thiếu bàn giao của bước trước thì chạy bước đó trước, đừng đoán.
+- Chọn điểm vào theo bảng trên. Vào giữa chừng mà thiếu bàn giao của bước trước thì chạy bước đó trước, đừng đoán. Riêng `iz-final-comment` thì không: soạn theo những gì đã có, phần thiếu ghi rõ.
 - Đọc (Read) đúng file agent đang cần, không đọc hết một lượt.
 - Cổng: biết đang đóng vai nào, cho ticket nào, ở repo nào.
 
-### Giai đoạn 1-5. Chạy từng agent
+### Giai đoạn 1-7. Chạy từng agent
 | GĐ | Agent | Cổng để qua | Câu hỏi trước khi sang bước kế |
 |---|---|---|---|
 | 1 | `iz-pm-task` | user đã chọn ticket | "Giao TW-<id> cho BA không?" |
 | 2 | `iz-ba-analytic` | giải thích được ticket trong ba câu | "Chuyển sang Dev phân tích cách làm không?" |
 | 3 | `iz-dev-analytic` | mỗi AC có bước đáp ứng | "Bạn có muốn tôi tiến hành sửa code không?" |
 | 4 | `iz-dev-code` | diff khớp cách làm | "Chuyển sang Test không?" |
-| 5 | `iz-test-local` | đã chạy trên đúng code, có ảnh | "Chuyển sang Git (commit) không?" |
+| 5 | `iz-test-local` | đã chạy trên đúng code, có ảnh | lỗi: quay lại 3, không hỏi. Đạt: bug thì sang 6, không hỏi; khác thì "Chuyển sang Git (commit) không?" |
+| 6 | `iz-final-comment` (tùy chọn) | mỗi mục khớp diff và kết quả test | "Chuyển sang Git (commit) không?" |
+| 7 | `iz-dev-git` | đúng những gì user yêu cầu đã xong | còn ticket thì "Sang ticket kế không?" |
+
+`iz-final-comment` là tùy chọn: chỉ chạy khi user gọi (bất cứ lúc nào; gọi giữa chừng thì xong quay lại bước đang dở). **Riêng ticket bug** thì mặc định chạy sau khi test đạt.
+
+### Vòng fix - test
+Test lỗi thì quay lại Dev phân tích, sửa, rồi test lại; lặp đến khi đạt mới đi tiếp. Chi tiết và các trường hợp phải dừng hỏi: mục "Vòng fix - test" trong `agents/iz-test-local.md`.
 
 ### Chuyển giai đoạn
 - `AUTO_NEXT=false` (hiện tại): xong một agent thì hỏi câu ở bảng và **dừng chờ**.
 - `AUTO_NEXT=true`: chạy tiếp một mạch, không hỏi chuyển agent.
+- Trong vòng fix - test thì không hỏi chuyển agent, kể cả `false`. Bug test đạt thì soạn final comment luôn, không hỏi.
 - **Vẫn luôn hỏi**, kể cả `true`: chọn ticket khi có nhiều; commit, push, tạo PR; đăng hay sửa trên Teamwork; dừng container dự án khác; yêu cầu chưa rõ làm đổi cách làm; thay đổi DB/schema hoặc xoá dữ liệu.
 
 ### Nhiều ticket
