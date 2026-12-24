@@ -10,3 +10,4 @@ config/*
 agents/iz-test-report/
 
 .DS_Store
+__pycache__/

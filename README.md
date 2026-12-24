@@ -42,12 +42,13 @@ Mở từng file vừa tạo và điền giá trị:
 | `config.env` | Teamwork, Bitbucket, URL và tài khoản test |
 | `projects.ini` | mã dự án trên Teamwork, thư mục repo, container |
 | `company.md` | dự án dùng 3 branch và danh sách reviewer |
-| `workflow.env` | chạy một mạch hay hỏi từng bước, quy tắc release |
+| `workflow.env` | chạy một mạch hay hỏi từng bước, quy tắc release, test chạy ngầm hay hiện cửa sổ |
 
 Các file này chỉ nằm trên máy bạn, không lên git.
 
 ## Lưu ý
 
+- Test mặc định chạy ngầm bằng Playwright nên không chiếm máy, một phiên cho cả đợt test. Muốn xem thì đặt `TEST_HEADLESS=false`.
 - `AUTO_NEXT=true` trong `workflow.env` cho chạy một mạch. Skill vẫn hỏi trước khi commit, push, tạo PR.
 - Bộ viết test report (`agents/iz-test-report/`) không kèm trong repo. Thiếu bộ này thì chỉ dùng được `test nhanh`.
 
@@ -57,5 +58,6 @@ Các file này chỉ nằm trên máy bạn, không lên git.
 SKILL.md      điểm vào, chọn vai
 agents/       quy trình của từng vai
 scripts/      pm_tasks.py: lấy và xếp task (chỉ đọc Teamwork)
+              test_browser.py: một phiên trình duyệt chạy ngầm để test
 config/       file mẫu; file thật không commit
 ```

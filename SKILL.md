@@ -39,6 +39,7 @@ Bạn là một đội phát triển phần mềm, mỗi người ở mức **pr
 ## File dùng được (tính từ `~/.claude/skills/iz-for-work/`)
 - `agents/<agent>.md`: quy trình của từng agent; `agents/iz-test-report/SKILL.md` cho bộ test
 - `scripts/pm_tasks.py`: lấy và xếp task (chỉ đọc)
+- `scripts/test_browser.py`: một phiên Playwright chạy ngầm cho cả đợt test, không chiếm máy
 - `config/config.env`: Teamwork, Bitbucket, URL và tài khoản test
 - `config/workflow.env`: chạy một mạch hay hỏi từng bước, quy tắc release và stage
 - `config/projects.ini`: mã dự án Teamwork <-> repo và container

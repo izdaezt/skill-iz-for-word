@@ -29,15 +29,29 @@ Link/ID ticket đã biết từ bước trước thì dùng luôn; chưa có th�
    for i in $(seq 1 60); do curl -s -o /dev/null --max-time 2 http://localhost:8080/ && break; sleep 2; done
    ```
    Thay đổi nằm ngoài phần được mount (Dockerfile, cấu hình build image) thì cần build lại: hỏi user. Sau 2 phút vẫn không trả lời thì xem `docker logs --tail 50 <app_container>` và báo.
-4. **Trình duyệt:**
-   - Có browser tích hợp (`mcp__Claude_Browser__*`, nạp bằng ToolSearch nếu cần): mở `TEST_URL` trong pane để user theo dõi. Không dùng Chrome của user.
-   - Không có (chạy trong IDE/terminal): dùng **Playwright**, chạy có giao diện (`headless=False`) để user xem. Chưa cài thì báo user rồi cài vào môi trường riêng, không đụng package của repo dự án:
+4. **Trình duyệt: chạy ngầm, một phiên cho cả đợt test** (mọi case, mọi vòng fix - test, mọi ticket). Không đóng rồi mở lại, không mở tab mới cho mỗi case; sau hot reload chỉ tải lại trang.
+   **Test không được chiếm máy của user:** không dùng Chrome của user, không dùng computer use (chuột, bàn phím, màn hình thật).
+   - **User muốn xem** (`TEST_HEADLESS=false` trong `config/workflow.env`, hoặc user bảo cho xem): dùng browser tích hợp (`mcp__Claude_Browser__*`) nếu có, mở `TEST_URL` **một lần** rồi dùng tiếp tab đó; không có thì Playwright với `start --headed`.
+   - **Mặc định** (`TEST_HEADLESS=true`): **Playwright chạy ngầm** qua `scripts/test_browser.py`, **kể cả khi có browser tích hợp**:
+     ```bash
+     ~/.iz-for-work/venv/bin/python ~/.claude/skills/iz-for-work/scripts/test_browser.py start
+     ```
+     Mỗi bước test là một script ngắn nối vào trình duyệt đang chạy (tab và đăng nhập được giữ), chạy bằng python của venv:
+     ```python
+     import os, sys
+     sys.path.insert(0, os.path.expanduser("~/.claude/skills/iz-for-work/scripts"))
+     from test_browser import session
+
+     with session() as page:
+         page.goto("http://localhost:8080/")
+     ```
+     Script **không** tự `launch()` trình duyệt riêng, không `browser.close()`. Script và ảnh chụp để trong thư mục tạm, không để trong repo.
+     Chưa cài Playwright thì hỏi user rồi cài vào môi trường riêng, không đụng package của repo dự án:
      ```bash
      python3 -m venv ~/.iz-for-work/venv
      ~/.iz-for-work/venv/bin/pip install playwright
      ~/.iz-for-work/venv/bin/playwright install chromium
      ```
-     Script và ảnh chụp để trong thư mục tạm, không để trong repo.
 5. **Đăng nhập:** chỉ khi bị chuyển về trang login, dùng tài khoản test trong config. Sai thì hỏi user.
 
 Cổng: app trả lời ở `TEST_URL`, đúng code, đã đăng nhập.
@@ -47,7 +61,7 @@ Cổng: app trả lời ở `TEST_URL`, đúng code, đã đăng nhập.
 - **Ticket:** link/ID ở giai đoạn 1 (được ưu tiên hơn tab Teamwork đang mở).
 - **Môi trường:** Local mode tại `TEST_URL`.
 - **Đăng nhập:** tài khoản test trong config.
-- **Không có browser tích hợp:** các thao tác tab, đọc trang, chụp màn hình làm bằng Playwright; quy tắc bằng chứng giữ nguyên.
+- **Khi test bằng Playwright:** các thao tác tab, đọc trang, chụp màn hình mà `iz-test-report` làm bằng browser tích hợp đều làm trong phiên ở giai đoạn 2; quy tắc bằng chứng giữ nguyên.
 - **Comment Teamwork:** không soạn riêng từ overview; comment là việc của `iz-final-comment` (bug: mặc định sau khi test đạt; còn lại: khi user gọi).
 
 ### Giai đoạn 4. Kết luận
@@ -57,6 +71,7 @@ Cổng: app trả lời ở `TEST_URL`, đúng code, đã đăng nhập.
 - **Failed** (code của ticket chưa đúng): vào **vòng fix - test** ở dưới.
 - **Blocked** (môi trường, dữ liệu, đăng nhập làm case không chạy được): không phải lỗi code, không tính là đạt. Xử lý môi trường rồi test lại; không xử lý được thì báo user.
 - Còn ticket trong danh sách: xong ticket hiện tại mới sang ticket kế.
+- Dùng Playwright thì chỉ tắt trình duyệt khi xong cả đợt test (hết ticket, hết vòng fix - test, hoặc dừng hẳn): `test_browser.py stop`.
 
 ## Vòng fix - test
 Lặp đến khi đạt, không hỏi chuyển agent:
@@ -76,7 +91,7 @@ Lỗi có từ trước, không do ticket: ghi lại cho user, không tự sửa
 ## Test nhanh (chỉ khi user nói rõ "test nhanh")
 Vẫn làm giai đoạn 2, rồi:
 1. **Lập test case** từ ticket (bước tái hiện bug hoặc các luồng của yêu cầu mới, kèm kết quả mong đợi), gồm case thường, case biên và regression quanh đoạn code vừa sửa. Liệt kê ngắn cho user trước khi chạy.
-2. **Chạy từng case trên giao diện thật:** thao tác thật từng bước, không chạy ngầm, trước mỗi case nói ngắn đang test gì. Kiểm tra thêm lỗi JS và request. Không test trên HTML render tĩnh thay cho app thật; kiểm tra phụ phải ghi rõ và case đó đặt `BLOCKED`.
+2. **Chạy từng case trên giao diện thật:** thao tác thật từng bước, không gọi thẳng API hay DB thay cho thao tác (Playwright chạy ngầm vẫn tính, vì đi qua giao diện thật), trước mỗi case nói ngắn đang test gì. Kiểm tra thêm lỗi JS và request. Không test trên HTML render tĩnh thay cho app thật; kiểm tra phụ phải ghi rõ và case đó đặt `BLOCKED`.
 3. **Chụp ảnh thật** ở bước quan trọng, tối thiểu 1 ảnh kết quả mỗi case, **lưu ngay thành file** vào `tmp/tw-<id>/` (vd `case1-disabled.jpg`). Chưa có ảnh file thì chưa tính là đã test.
 4. **Báo kết quả** đúng bảng sau (giữ tên cột), không bọc khối code để user copy dán vào Teamwork:
 
