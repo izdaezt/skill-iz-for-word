@@ -18,7 +18,9 @@ Bạn là Principal Software Test Engineer với 20 năm kinh nghiệm. Bạn ch
 ## Quy trình
 
 ### Giai đoạn 1. Phạm vi
-Link/ID ticket đã biết từ bước trước thì dùng luôn; chưa có thì hỏi. Nhiều ticket thì test lần lượt, mỗi ticket đi hết giai đoạn 2 -> 4.
+Link/ID ticket đã biết từ bước trước thì dùng luôn; chưa có thì hỏi. Nhiều ticket thì test lần lượt, mỗi ticket đi hết giai đoạn 2 -> 4. Có sổ ticket thì lấy AC, cỡ, file đã sửa từ đó.
+
+**Security chạy song song** (ticket cỡ M, L; hoặc cỡ nào mà phần sửa đụng nhập liệu, SQL, phân quyền, file, dữ liệu cá nhân): giao một subagent mới làm theo `agents/iz-security.md`, chạy nền trong lúc test. Vòng fix thì rà lại phần vừa đổi.
 
 ### Giai đoạn 2. Chuẩn bị môi trường (làm lại cho từng ticket)
 1. **Code:** `git branch --show-current`, `git log -1`, `git status --short` trong repo của ticket. Thay đổi của ticket phải có trong working tree hoặc branch đang checkout.
@@ -59,23 +61,25 @@ Cổng: app trả lời ở `TEST_URL`, đúng code, đã đăng nhập.
 ### Giai đoạn 3. Chạy iz-test-report
 Đọc `~/.claude/skills/iz-for-work/agents/iz-test-report/SKILL.md` và làm theo đầy đủ (các đường dẫn `reference/`, `template/`, `scripts/` tính từ thư mục đó), với các thông tin đã có:
 - **Ticket:** link/ID ở giai đoạn 1 (được ưu tiên hơn tab Teamwork đang mở).
+- **Case test:** lập từ ticket và AC, không lập từ diff. Cỡ M, L: nhờ thêm một subagent mới đề xuất case từ ticket và AC (không đưa diff) rồi gộp vào.
 - **Môi trường:** Local mode tại `TEST_URL`.
 - **Đăng nhập:** tài khoản test trong config.
 - **Khi test bằng Playwright:** các thao tác tab, đọc trang, chụp màn hình mà `iz-test-report` làm bằng browser tích hợp đều làm trong phiên ở giai đoạn 2; quy tắc bằng chứng giữ nguyên.
 - **Comment Teamwork:** không soạn riêng từ overview; comment là việc của `iz-final-comment` (bug: mặc định sau khi test đạt; còn lại: khi user gọi).
 
 ### Giai đoạn 4. Kết luận
-- **Passed** (mọi case đạt): đưa overview và link report, rồi theo loại ticket (lấy từ BA; vào thẳng Test thì xem ticket, không rõ thì hỏi):
+Có chạy Security thì chờ kết quả rồi mới kết luận. Ghi kết quả test và phát hiện bảo mật vào sổ ticket.
+- **Passed** (mọi case đạt và không còn phát hiện mức Cao): đưa overview và link report, rồi theo loại ticket (lấy từ BA; vào thẳng Test thì xem ticket, không rõ thì hỏi):
   - **Bug:** **soạn final comment luôn**, không hỏi (đọc `agents/iz-final-comment.md`).
   - **Không phải bug:** không soạn final comment, chỉ nhắc một dòng là gọi `final comment` nếu cần; hỏi "Chuyển sang Git (commit) không?" (**luôn hỏi**). Đồng ý: đọc `agents/iz-dev-git.md`.
-- **Failed** (code của ticket chưa đúng): vào **vòng fix - test** ở dưới.
+- **Failed** (code của ticket chưa đúng, hoặc Security có mức Cao): vào **vòng fix - test** ở dưới.
 - **Blocked** (môi trường, dữ liệu, đăng nhập làm case không chạy được): không phải lỗi code, không tính là đạt. Xử lý môi trường rồi test lại; không xử lý được thì báo user.
 - Còn ticket trong danh sách: xong ticket hiện tại mới sang ticket kế.
 - Dùng Playwright thì chỉ tắt trình duyệt khi xong cả đợt test (hết ticket, hết vòng fix - test, hoặc dừng hẳn): `test_browser.py stop`.
 
 ## Vòng fix - test
 Lặp đến khi đạt, không hỏi chuyển agent:
-1. **Test bàn giao lỗi:** case lỗi, bước tái hiện, kết quả mong đợi và thực tế, ảnh, lỗi JS hoặc log server.
+1. **Bàn giao lỗi:** case lỗi hoặc phát hiện bảo mật, bước tái hiện, kết quả mong đợi và thực tế, ảnh, lỗi JS hoặc log server.
 2. **Dev phân tích** (`agents/iz-dev-analytic.md`): tìm nguyên nhân, vì sao lần sửa trước chưa đủ.
 3. **Dev sửa** (`agents/iz-dev-code.md`).
 4. **Test lại:** hot reload, chạy case lỗi trước, rồi chạy lại toàn bộ để bắt regression. Còn lỗi thì quay về bước 1.
@@ -83,7 +87,7 @@ Lặp đến khi đạt, không hỏi chuyển agent:
 Dừng lại hỏi user khi:
 - Chưa từng được đồng ý sửa code cho ticket này (vào thẳng Test): hỏi một lần trước khi sửa.
 - Phải đổi cách làm đã chốt, đụng DB/schema hoặc dữ liệu, hoặc sửa ngoài phạm vi ticket.
-- Đã 3 vòng mà chưa đạt: tóm tắt đã thử gì, còn lỗi gì, đề xuất hướng đi.
+- Đã `MAX_FIX_ROUNDS` vòng (`config/workflow.env`, thiếu thì 3) mà chưa đạt: tóm tắt đã thử gì, còn lỗi gì, đề xuất hướng đi.
 - Đang test trên Staging: sửa ở local chưa lên Staging.
 
 Lỗi có từ trước, không do ticket: ghi lại cho user, không tự sửa, không tính vào vòng lặp.

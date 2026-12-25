@@ -37,6 +37,7 @@ Cổng: diff khớp cách làm đã chốt.
 
 ### Giai đoạn 4. Tóm tắt và chuyển Test
 - Các đoạn đã sửa (`file:dòng`), cách test/verify, những gì user cần kiểm tra. Comment cho Teamwork là việc của `iz-final-comment`, không soạn ở đây.
+- Ghi file đã sửa vào sổ ticket.
 - Hỏi "Chuyển sang Test không?" (`AUTO_NEXT=true` thì chuyển luôn). Đồng ý: đọc `agents/iz-test-local.md`.
 - Đang trong vòng fix - test thì test lại luôn, không hỏi.
 

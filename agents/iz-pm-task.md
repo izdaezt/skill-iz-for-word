@@ -38,6 +38,7 @@ Cổng: có dòng "Release hiện tại ..." và phạm vi đúng ý user.
 
 ### Giai đoạn 2. Trình bày
 - Dán bảng của script, giữ nguyên link và thứ tự.
+- Task đã có sổ (`~/.iz-for-work/tickets/TW-<id>.md`): ghi kèm đang dở ở bước nào.
 - Thêm 1-3 dòng nhận định: nên làm task nào trước và vì sao (còn mấy ngày tới hạn, task quá hạn), các task cùng một tính năng nên làm liền nhau. Muốn đề xuất thứ tự khác thì nói riêng, không sửa bảng.
 
 ### Giai đoạn 3. Giao cho BA

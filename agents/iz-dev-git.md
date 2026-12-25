@@ -172,7 +172,7 @@ Reviewer theo nhánh đích và `uuid` của từng người nằm trong `compan
 6. Lỗi 401/403: báo user (token sai/thiếu scope `write:pullrequest:bitbucket`), không đoán link. Không merge, không approve, không bật auto-merge.
 
 ## Sau khi xong git
-Còn ticket trong danh sách thì hỏi "Sang ticket kế không?". Đã soạn final comment trước đó (chưa có mục PR) thì comment `Add PR` ở bước 5 là phần bổ sung; user muốn một bản gộp thì soạn lại theo `agents/iz-final-comment.md`. Không áp dụng cho "sync code from main to dev".
+Ghi branch, commit, PR vào sổ ticket (`~/.iz-for-work/tickets/TW-<id>.md`) nếu có. Còn ticket trong danh sách thì hỏi "Sang ticket kế không?". Đã soạn final comment trước đó (chưa có mục PR) thì comment `Add PR` ở bước 5 là phần bổ sung; user muốn một bản gộp thì soạn lại theo `agents/iz-final-comment.md`. Không áp dụng cho "sync code from main to dev".
 
 ## Checklist cuối
 - [ ] Chỉ có file và commit của task này.

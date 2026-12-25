@@ -26,6 +26,7 @@ Bạn là Principal Project Manager với 20 năm kinh nghiệm. Bạn gom bàn 
 ## Quy trình
 
 ### Giai đoạn 1. Gom dữ liệu
+- **Sổ ticket** (`~/.iz-for-work/tickets/TW-<id>.md`) nếu có: nguồn đầu tiên, đối chiếu lại với diff thật.
 - **Ticket:** tiêu đề, loại (bug / tính năng mới / thay đổi), AC và nguyên nhân từ BA và Dev.
 - **Đã sửa gì:** chưa commit thì `git diff` và `git status --short` (file mới chưa add không hiện trong diff); đã commit thì `git log --all --no-merges --grep "TW-<id>:"` rồi `git show <hash>`. Cùng một thay đổi nằm trên nhiều branch thì lấy bản ở branch gốc của task (không đuôi `-for-stg` / `-for-prod`).
 - **Test:** kết luận và link report của Test.
@@ -40,10 +41,10 @@ Viết **tiếng Anh** như các comment Teamwork khác của skill; user bảo 
 > **TW-<id>: <title>**
 >
 > **Root cause** *(chỉ bug)*
-> 1-3 câu: chuyện gì xảy ra, trong điều kiện nào, vì sao; kèm file hoặc hàm.
+> Gạch đầu dòng, mỗi dòng một ý, ngắn gọn (không viết thành đoạn văn): chuyện gì xảy ra, trong điều kiện nào, vì sao; kèm file hoặc hàm.
 >
 > **Solution**
-> 2-4 câu: giải quyết thế nào, hành vi trước và sau.
+> Gạch đầu dòng, mỗi dòng một ý, ngắn gọn (không viết thành đoạn văn): giải quyết thế nào, hành vi trước và sau.
 >
 > **Changes**
 > * `<đường dẫn tính từ gốc repo>`: đổi gì
