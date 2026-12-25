@@ -1,6 +1,6 @@
 # iz-for-work
 
-Skill cho Claude Code: một đội **PM, BA, Dev, Test** làm task Teamwork: lấy việc, phân tích, sửa code, test, viết comment tổng kết đến khi tạo PR.
+Skill cho Claude Code: một đội **PM, BA, Architect, Dev, Test** làm task Teamwork: lấy việc, phân tích, sửa code, test, viết comment tổng kết đến khi tạo PR.
 
 ```
 PM -> BA -> Dev (cách làm) -> Dev (sửa code) -> Test -> (Final comment) -> Git
@@ -20,6 +20,10 @@ Xong mỗi bước, skill hỏi bạn có muốn làm bước tiếp theo không
 | `test giùm` | Test chạy trên localhost và viết report |
 | `commit`, `push`, `tạo PR` | làm phần git |
 | `final comment` | soạn comment tổng kết: root cause (bug), solution, đã sửa gì, để bạn dán lên Teamwork. Tùy chọn, gọi lúc nào cũng được; ticket bug thì tự viết sau khi test đạt |
+
+## Làm nhiều việc cùng lúc
+
+Trong lúc test hay một việc lâu đang chạy nền, bạn vẫn hỏi được về dự án: BA trả lời nghiệp vụ, Architect trả lời kiến trúc và ảnh hưởng, Dev trả lời về code. Câu trả lời chỉ đọc, không làm đổi code hay dữ liệu đang test.
 
 ## Cài đặt
 
